@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Archimedes Games — Original Card Games</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,900&display=swap" rel="stylesheet">
+  <style>
+
+    /* ─── RESET ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ─── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --bg:          #0a0a0a;
+      --bg-surface:  #101010;
+      --text:        #eceae5;
+      --muted:       #646464;
+      --dim:         #2e2e2e;
+      --border:      rgba(255,255,255,.07);
+
+      --tactics:     #d64f3c;
+      --monster:     #49b96b;
+      --house:       #5492a8;
+      --brand:       #c2933b;
+
+      --r: 5px;
+    }
+
+    /* ─── BASE ───────────────────────────────────────────── */
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+
+    /* ─── NAV ────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 52px;
+      height: 58px;
+      background: rgba(10,10,10,.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 36px;
+    }
+    .nav-links a {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ─── HERO ───────────────────────────────────────────── */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 52px 96px;
+      text-align: center;
+      position: relative;
+      background-image: url('images/tactics/tactics-psd-table1.jpg');
+      background-size: cover;
+      background-position: center 40%;
+      background-repeat: no-repeat;
+    }
+    /* Dark overlay — keeps text crisp, lets the image breathe */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(0,0,0,.18) 0%, rgba(0,0,0,.0) 60%),
+        linear-gradient(
+          to bottom,
+          rgba(10,10,10,.62) 0%,
+          rgba(10,10,10,.70) 50%,
+          rgba(10,10,10,.94) 88%,
+          rgba(10,10,10,1)   100%
+        );
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; max-width: 780px; }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 32px;
+    }
+    .hero-h1 {
+      font-size: clamp(56px, 9vw, 104px);
+      font-weight: 900;
+      letter-spacing: -.042em;
+      line-height: .93;
+      margin-bottom: 36px;
+    }
+    .hero-lead {
+      font-size: clamp(15px, 1.8vw, 19px);
+      font-weight: 300;
+      color: rgba(236, 234, 229, 0.72);
+      max-width: 500px;
+      margin: 0 auto 36px;
+      line-height: 1.75;
+      text-shadow: 0 1px 12px rgba(0,0,0,0.7);
+    }
+    /* ─── HERO GAME THUMBS ───────────────────────────────── */
+    .hero-thumbs {
+      display: flex;
+      gap: 56px;
+      justify-content: center;
+      margin-top: 48px;
+      margin-bottom: 0;
+    }
+    .hero-thumb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex: 0 0 auto;
+    }
+    .hero-thumb-img {
+      width: 200px;
+      height: 128px;
+      object-fit: cover;
+      border-radius: var(--r);
+      border: 1px solid rgba(255,255,255,.1);
+      transition: transform .25s ease, border-color .2s, opacity .2s;
+    }
+    .hero-thumb:hover .hero-thumb-img {
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,.28);
+      opacity: .92;
+    }
+    .hero-thumb-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(236,234,229,.4);
+      transition: color .2s;
+    }
+    .hero-thumb:hover .hero-thumb-label {
+      color: rgba(236,234,229,.75);
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: rgba(236, 234, 229, 0.45);
+    }
+    .scroll-cue::after {
+      content: '';
+      width: 1px;
+      height: 52px;
+      background: linear-gradient(rgba(236,234,229,0.35), transparent);
+    }
+
+    /* ─── INTERSTITIAL ───────────────────────────────────── */
+    .band {
+      padding: 72px 52px;
+      background: linear-gradient(135deg, #111318 0%, #1a1c22 50%, #12100f 100%);
+      position: relative;
+      text-align: center;
+    }
+    .band::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(194,147,59,.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .band p {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(17px, 2.4vw, 26px);
+      font-weight: 300;
+      color: rgba(236,234,229,.75);
+      max-width: 1080px;
+      margin: 0 auto;
+      line-height: 1.65;
+    }
+    .band strong { color: var(--text); font-weight: 600; }
+
+    /* ─── GAME SECTION ───────────────────────────────────── */
+    .game {
+      padding: 108px 52px;
+      border-bottom: 1px solid var(--border);
+    }
+    .game.alt { background: var(--bg-surface); }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    /* hero split */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-bottom: 48px;
+    }
+    .split.flip .img-col { order: 2; }
+    .split.flip .txt-col { order: 1; }
+
+    .game-img {
+      width: 100%;
+      border-radius: var(--r);
+      object-fit: cover;
+    }
+
+    /* text column */
+    .flagship-pill {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--tactics);
+      border: 1px solid rgba(214,79,60,.28);
+      border-radius: 2px;
+      padding: 4px 10px;
+      margin-bottom: 18px;
+    }
+    .game-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 14px;
+    }
+    .game-name {
+      font-size: clamp(38px, 5.5vw, 72px);
+      font-weight: 900;
+      letter-spacing: -.038em;
+      line-height: .94;
+      margin-bottom: 10px;
+    }
+    .game-type {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+    .game-hook {
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 300;
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+    .game-desc {
+      font-size: 14px;
+      color: #999;
+      line-height: 1.85;
+      max-width: 500px;
+      margin-bottom: 44px;
+    }
+
+    .features {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+    .feature {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    .feature::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+      position: relative;
+      top: -1px;
+    }
+    .feature strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .feature span {
+      color: #888;
+    }
+
+    .game-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 11px 22px;
+      border-radius: 2px;
+      transition: background .15s, color .15s, border-color .15s, opacity .15s;
+      white-space: nowrap;
+    }
+    .btn svg {
+      flex-shrink: 0;
+      opacity: .7;
+    }
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid var(--text);
+    }
+    .btn-primary:hover { opacity: .82; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--dim);
+    }
+    .btn-secondary:hover { color: var(--text); border-color: var(--muted); }
+    .btn-tactics {
+      background: var(--tactics);
+      color: #fff;
+      border: 1px solid var(--tactics);
+    }
+    .btn-tactics:hover { opacity: .82; }
+
+    /* secondary image grid / gallery */
+    .img-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .img-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+    .img-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+    .gallery-item {
+      position: relative;
+      cursor: zoom-in;
+      overflow: hidden;
+      border-radius: var(--r);
+    }
+    .gallery-item img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform .35s ease, opacity .2s;
+    }
+    .gallery-item:hover img { transform: scale(1.03); opacity: .88; }
+    .gallery-trigger {
+      cursor: zoom-in;
+    }
+    .gallery-trigger img {
+      transition: opacity .2s;
+    }
+    .gallery-trigger:hover img { opacity: .88; }
+
+    /* ─── LIGHTBOX ───────────────────────────────────────── */
+    .lb-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0,0,0,.93);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lb-overlay.open { display: flex; }
+    .lb-img-wrap {
+      position: relative;
+      max-width: min(90vw, 1100px);
+      max-height: 88svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-img-wrap img {
+      max-width: 100%;
+      max-height: 88svh;
+      object-fit: contain;
+      border-radius: var(--r);
+      user-select: none;
+    }
+    .lb-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+      line-height: 1;
+    }
+    .lb-btn:hover { background: rgba(255,255,255,.16); }
+    .lb-prev { left: 20px; }
+    .lb-next { right: 20px; }
+    .lb-close {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+    }
+    .lb-close:hover { background: rgba(255,255,255,.16); }
+    .lb-counter {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* accent per game */
+    .game.tactics .game-type { color: var(--tactics); }
+    .game.monster .game-type { color: var(--monster); }
+    .game.house   .game-type { color: var(--house); }
+
+    /* section backgrounds — first & third match, middle distinct */
+    .game.monster { background: #0d0d0d; }
+    .game.tactics { background: #161616; }
+    .game.house   { background: #0d0d0d; }
+
+    /* ─── ABOUT ──────────────────────────────────────────── */
+    .about {
+      padding: 108px 52px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .about-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 56px;
+      align-items: start;
+    }
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .about-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 14px;
+    }
+    .about-name {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -.022em;
+      margin-bottom: 16px;
+    }
+    .about-bio {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.85;
+      max-width: 660px;
+    }
+    .about-bio a {
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color .15s;
+    }
+    .about-bio a:hover { color: var(--text); }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      padding: 60px 52px;
+      background: var(--bg);
+    }
+    .footer-wrap { max-width: 1240px; margin: 0 auto; }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .f-brand {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .f-sub { font-size: 12px; color: var(--dim); }
+
+    .nl-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .nl-form { display: flex; }
+    .nl-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-right: none;
+      color: var(--text);
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 13px;
+      width: 240px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .nl-input:focus { border-color: rgba(255,255,255,.18); }
+    .nl-input::placeholder { color: var(--dim); }
+    .nl-btn {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity .15s;
+      white-space: nowrap;
+    }
+    .nl-btn:hover { opacity: .82; }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .f-nav { display: flex; gap: 28px; list-style: none; flex-wrap: wrap; }
+    .f-nav a {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color .15s;
+    }
+    .f-nav a:hover { color: var(--muted); }
+    .f-copy { font-size: 11px; color: var(--dim); }
+
+    /* ─── SCROLL REVEAL ──────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 960px) {
+      .nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hero, .game, .about, .band, footer { padding-left: 24px; padding-right: 24px; }
+      .split { grid-template-columns: 1fr; gap: 40px; }
+      .split.flip .img-col,
+      .split.flip .txt-col { order: unset; }
+      .img-grid.c3 { grid-template-columns: 1fr 1fr; }
+      .about-inner { grid-template-columns: 1fr; gap: 28px; }
+      .footer-top { flex-direction: column; }
+      .nl-input { width: 200px; }
+    }
+    @media (max-width: 768px) {
+      .hero { padding-top: 90px; padding-bottom: 48px; }
+      .hero-thumbs { gap: 14px; margin-top: 32px; }
+      .hero-thumb-img { width: 100px; height: 65px; }
+      .game { padding-top: 56px; padding-bottom: 56px; }
+      .game .img-grid { gap: 8px; }
+      .about { padding-top: 56px; padding-bottom: 56px; }
+      .band { padding-top: 44px; padding-bottom: 44px; }
+      .split { gap: 28px; margin-bottom: 28px; }
+      .features { gap: 8px; padding-top: 20px; margin-bottom: 28px; }
+      .game-desc { margin-bottom: 28px; }
+      .game-name { margin-bottom: 8px; }
+      .game-type { margin-bottom: 20px; }
+      footer { padding-top: 44px; padding-bottom: 44px; }
+    }
+    @media (max-width: 600px) {
+      .img-grid.c2,
+      .img-grid.c3 { grid-template-columns: 1fr 1fr; }
+      .features { gap: 8px; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAV
+════════════════════════════════════════════════════════ -->
+<nav class="nav">
+  <a href="#top" class="nav-brand">Archimedes Games</a>
+  <ul class="nav-links">
+    <li><a href="#monster-party">Monster Party</a></li>
+    <li><a href="#tactics">Tactics</a></li>
+    <li><a href="#house-deck">House Deck</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════ -->
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <span class="eyebrow">Archimedes Games</span>
+
+    <!--
+    ════════════════════════════════════════════════
+    HERO TEXT OPTIONS — uncomment one block, comment the rest
+    ════════════════════════════════════════════════
+
+    ── A · Poetic / physical ───────────────────────
+    <h1 class="hero-h1">Games worth<br>holding.</h1>
+    <p class="hero-lead">Three original card games — designed, illustrated, and produced independently.</p>
+
+    ── B · Action / flagship-forward ───────────────
+    <h1 class="hero-h1">Recruit.<br>Deal. Play.</h1>
+    <p class="hero-lead">Three original card games from Archimedes Game Co.</p>
+
+    ── C · Minimal / editorial ─────────────────────
+    <h1 class="hero-h1">Three games,<br>designed.</h1>
+    <p class="hero-lead">Strategy, monsters, and a classic reimagined — each built from scratch.</p>
+
+    ── D · Designer voice ──────────────────────────
+    <h1 class="hero-h1">Designed<br>to play.</h1>
+    <p class="hero-lead">Three original card games, designed, drawn, and made to last.</p>
+
+    ── E · Brand-centered ──────────────────────────
+    <h1 class="hero-h1">Three decks.<br>One designer.</h1>
+    <p class="hero-lead">Original card games built from the ground up, independently designed and produced.</p>
+
+    ── F · Active / tactile ────────────────────────
+    <h1 class="hero-h1">Built to<br>be played.</h1>
+    <p class="hero-lead">Three original card games, designed and illustrated from scratch.</p>
+
+    ── G · Ultra minimal ───────────────────────────
+    <h1 class="hero-h1">All<br>original.</h1>
+    <p class="hero-lead">Three card games, designed, illustrated, and produced independently.</p>
+
+    ── H · Craft-focused ───────────────────────────
+    <h1 class="hero-h1">Every card,<br>considered.</h1>
+    <p class="hero-lead">Three original games built from the ground up.</p>
+
+    ── I · Physical / social ───────────────────────
+    <h1 class="hero-h1">Made for<br>the table.</h1>
+    <p class="hero-lead">Three original card games, designed and illustrated from scratch.</p>
+
+    ── J · Short / bold ────────────────────────────
+    <h1 class="hero-h1">Play<br>everything.</h1>
+    <p class="hero-lead">Three original card games, designed from the ground up.</p>
+
+    ════════════════════════════════════════════════
+    ACTIVE OPTION BELOW (currently: custom)
+    ════════════════════════════════════════════════
+    -->
+
+    <h1 class="hero-h1">Let's play.</h1>
+    <p class="hero-lead">Three original card games, designed, illustrated, and produced independently.</p>
+
+    <div class="scroll-cue">Explore</div>
+
+    <div class="hero-thumbs">
+      <a class="hero-thumb" href="#monster-party">
+        <img class="hero-thumb-img" src="images/monsterparty/monster-party-poster6.jpg" alt="Monster Party">
+        <span class="hero-thumb-label">Monster Party</span>
+      </a>
+      <a class="hero-thumb" href="#tactics">
+        <img class="hero-thumb-img" src="images/tactics/tactics-psd-table3.jpg" alt="LG Tactics">
+        <span class="hero-thumb-label">LG Tactics</span>
+      </a>
+      <a class="hero-thumb" href="#house-deck">
+        <img class="hero-thumb-img" src="images/housedeck/housedeck-web-sq-box.jpg" alt="House Deck">
+        <span class="hero-thumb-label">House Deck</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     BAND
+════════════════════════════════════════════════════════ -->
+<div class="band">
+  <p>A <strong>five-suite</strong> monster deck, a <strong>strategy-lite</strong> battle game, and a straight-up <strong>classic deck.</strong></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     01 · MONSTER PARTY
+════════════════════════════════════════════════════════ -->
+<section class="game monster" id="monster-party">
+  <div class="wrap">
+
+    <div class="split flip reveal">
+      <div class="img-col gallery-trigger" data-gallery-target="monster">
+        <img class="game-img" src="images/monsterparty/monster-party-poster6.jpg"
+             alt="Monster Party cards and box"
+             style="aspect-ratio:16/9; object-fit:cover;">
+      </div>
+      <div class="txt-col">
+        <p class="game-num">01</p>
+        <h2 class="game-name">Monster Party</h2>
+        <p class="game-type">Five-Suit Playing Card Deck</p>
+        <p class="game-hook">50 monsters.<br>5 suits. Every game you know.</p>
+        <p class="game-desc">A custom five-suit deck featuring 50 fully original monster illustrations. Play Rummy, Poker, Go-Fish, Blackjack, any card game you already know. The fifth suit adds a twist to classic strategies. 50 unique cards, 2 jokers, and a matching tuck box.</p>
+        <div class="features">
+          <div class="feature"><strong>50 unique monsters</strong> <span>every card is an original illustration</span></div>
+          <div class="feature"><strong>5 suits</strong> <span>Blood, Bones, Crypts, Flames, and Skulls</span></div>
+          <div class="feature"><strong>Play anything</strong> <span>works with any card game you already know</span></div>
+        </div>
+        <div class="game-links">
+          <a class="btn btn-primary" href="https://www.etsy.com/shop/ArchimedesCreations" target="_blank" rel="noopener">View on Etsy<svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3.5M9 1V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-secondary" href="https://www.kickstarter.com/projects/archimedesgames/monster-party-playing-cards-five-suit" target="_blank" rel="noopener">Kickstarter<svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3.5M9 1V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="img-grid c3 reveal" data-gallery="monster">
+      <div class="gallery-item" data-src="images/monsterparty/monster-party-poster6.jpg" data-alt="Monster Party cards and box" style="display:none"></div>
+      <div class="gallery-item" data-src="images/monsterparty/monster-party-squaresmonster-party-square-deck.jpg" data-alt="Monster Party square deck">
+        <img src="images/monsterparty/monster-party-squaresmonster-party-square-deck.jpg" alt="Monster Party square deck" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/monsterparty/monster-party-kickstarter-art.jpg" data-alt="Monster Party Kickstarter art">
+        <img src="images/monsterparty/monster-party-kickstarter-art.jpg" alt="Monster Party Kickstarter art" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/monsterparty/monster-party-thumbspips.jpg" data-alt="Monster Party suit pips">
+        <img src="images/monsterparty/monster-party-thumbspips.jpg" alt="Monster Party suit pips" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/monsterparty/monster-party-kickstarterall-cards.jpg" data-alt="All 50 unique monster card illustrations">
+        <img src="images/monsterparty/monster-party-kickstarterall-cards.jpg" alt="All 50 unique monster card illustrations" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/monsterparty/monster-party-poster3.jpg" data-alt="Monster Party poster">
+        <img src="images/monsterparty/monster-party-poster3.jpg" alt="Monster Party poster" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/monsterparty/monster-party-instaad1.jpg" data-alt="Monster Party Instagram ad">
+        <img src="images/monsterparty/monster-party-instaad1.jpg" alt="Monster Party Instagram ad" style="aspect-ratio:4/3;">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     02 · LG TACTICS  (flagship)
+════════════════════════════════════════════════════════ -->
+<section class="game tactics" id="tactics">
+  <div class="wrap">
+
+    <div class="split reveal">
+      <div class="img-col gallery-trigger" data-gallery-target="tactics">
+        <img class="game-img" src="images/tactics/tactics-psd-table2.jpg"
+             alt="TACTICS box surrounded by cards on table"
+             style="aspect-ratio:16/10;">
+      </div>
+      <div class="txt-col">
+        <p class="game-num">02</p>
+        <h2 class="game-name">LG Tactics</h2>
+        <p class="game-type">Strategy Card Game</p>
+        <p class="game-hook">Recruit. Deploy. Attack.<br>Outmaneuver and win.</p>
+        <p class="game-desc">A fast-paced strategy battle card game with a clean fantasy style. 72 cards split across three colors, Red, Green, and Blue, each with original silhouette characters. Learn the rules in 15 minutes, then play 1v1 or solo. Casino-quality linen card stock.</p>
+        <div class="features">
+          <div class="feature"><strong>Strategy-lite battle game</strong> <span>recruit, deploy, and attack with your cards</span></div>
+          <div class="feature"><strong>1v1 or solo play</strong> <span>multiple game modes included</span></div>
+          <div class="feature"><strong>Original silhouette art</strong> <span>clean fantasy characters on every card</span></div>
+        </div>
+        <div class="game-links">
+          <a class="btn btn-primary" href="https://www.etsy.com/shop/ArchimedesCreations" target="_blank" rel="noopener">View on Etsy<svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3.5M9 1V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-tactics" href="tactics-rules.html"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="2,1 10,5.5 2,10" fill="currentColor"/></svg>How to Play</a>
+          <a class="btn btn-secondary" href="https://www.kickstarter.com/projects/archimedesgames/lg-tactics-strategy-card-game" target="_blank" rel="noopener">Kickstarter<svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3.5M9 1V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="img-grid c3 reveal" data-gallery="tactics">
+      <div class="gallery-item" data-src="images/tactics/tactics-psd-table2.jpg" data-alt="TACTICS box surrounded by cards on table" style="display:none"></div>
+      <div class="gallery-item" data-src="images/tactics/tactics-psd-spread1.jpg" data-alt="Hand of TACTICS cards fanned out">
+        <img src="images/tactics/tactics-psd-spread1.jpg" alt="Hand of TACTICS cards fanned out" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/tactics/tactics-psd-art3.jpg" data-alt="TACTICS card art">
+        <img src="images/tactics/tactics-psd-art3.jpg" alt="TACTICS card art" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/tactics/tactics-psd-sq-box-front.jpg" data-alt="TACTICS box held in hand">
+        <img src="images/tactics/tactics-psd-sq-box-front.jpg" alt="TACTICS box held in hand" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/tactics/tactics-psd-2-final-poster.jpg" data-alt="TACTICS cards deployed on table">
+        <img src="images/tactics/tactics-psd-2-final-poster.jpg" alt="TACTICS cards deployed on table" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/tactics/tactics-psd-table3.jpg" data-alt="Close-up hand of TACTICS cards with table in background">
+        <img src="images/tactics/tactics-psd-table3.jpg" alt="Close-up hand of TACTICS cards with table in background" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/tactics/tactics-psd-2-all-cards.jpg" data-alt="All TACTICS cards laid out">
+        <img src="images/tactics/tactics-psd-2-all-cards.jpg" alt="All TACTICS cards laid out" style="aspect-ratio:4/3;">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     03 · HOUSE DECK
+════════════════════════════════════════════════════════ -->
+<section class="game house" id="house-deck">
+  <div class="wrap">
+
+    <div class="split flip reveal">
+      <div class="img-col gallery-trigger" data-gallery-target="house">
+        <img class="game-img" src="images/housedeck/housedeck-web-sq-royal-flush.jpg"
+             alt="Royal flush hand showing Ace of Spades with Archimedes logo"
+             style="aspect-ratio:1/1;">
+      </div>
+      <div class="txt-col">
+        <p class="game-num">03</p>
+        <h2 class="game-name">House Deck</h2>
+        <p class="game-type">Everyday Playing Cards</p>
+        <p class="game-hook">Classic design.</p>
+        <p class="game-desc">A unique deck of everyday playing cards designed entirely from scratch. Standard 52 cards and 2 jokers on 310GSM linen-finish cardstock, 100% recycled. Clean, readable numbers and suits, with face cards in a distinct 3-color posterized illustration style.</p>
+        <div class="features">
+          <div class="feature"><strong>52 cards + 2 jokers</strong> <span>standard poker size</span></div>
+          <div class="feature"><strong>Original face card art</strong> <span>3-color posterized illustration style</span></div>
+          <div class="feature"><strong>Clean, readable design</strong> <span>uniquely styled suits and numbers</span></div>
+        </div>
+        <div class="game-links">
+          <a class="btn btn-primary" href="https://www.etsy.com/shop/ArchimedesCreations" target="_blank" rel="noopener">View on Etsy<svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3.5M9 1V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-secondary" href="https://www.kickstarter.com/projects/archimedesgames/new-york-house-deck" target="_blank" rel="noopener">Kickstarter<svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3.5M9 1V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="img-grid c3 reveal" data-gallery="house">
+      <div class="gallery-item" data-src="images/housedeck/housedeck-web-sq-royal-flush.jpg" data-alt="Royal flush hand showing Ace of Spades with Archimedes logo" style="display:none"></div>
+      <div class="gallery-item" data-src="images/housedeck/housedeck-web-box-zoom copy.jpg" data-alt="House Deck box zoom">
+        <img src="images/housedeck/housedeck-web-box-zoom copy.jpg" alt="House Deck box zoom" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/housedeck/housedeck-web-sq-55.jpg" data-alt="Hand holding a royal flush">
+        <img src="images/housedeck/housedeck-web-sq-55.jpg" alt="Hand holding a royal flush" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/housedeck/housedeck-web-sq-jokers.jpg" data-alt="House Deck joker cards">
+        <img src="images/housedeck/housedeck-web-sq-jokers.jpg" alt="House Deck joker cards" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/housedeck/housedeck-web-sq-back.jpg" data-alt="House Deck card back design">
+        <img src="images/housedeck/housedeck-web-sq-back.jpg" alt="House Deck card back design" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/housedeck/housedeck-web-sq-queen-clubs.jpg" data-alt="House Deck Queen of Clubs">
+        <img src="images/housedeck/housedeck-web-sq-queen-clubs.jpg" alt="House Deck Queen of Clubs" style="aspect-ratio:4/3;">
+      </div>
+      <div class="gallery-item" data-src="images/housedeck/housedeck-web-poster-final-12-thank-you.jpg" data-alt="House Deck thank you poster">
+        <img src="images/housedeck/housedeck-web-poster-final-12-thank-you.jpg" alt="House Deck thank you poster" style="aspect-ratio:4/3;">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ABOUT
+════════════════════════════════════════════════════════ -->
+<section class="about" id="about">
+  <div class="about-inner reveal">
+    <div class="avatar">
+      <img src="images/archimedes-games-anthony-carrozzo-game-designer.jpg" alt="Anthony Carrozzo">
+    </div>
+    <div>
+      <p class="about-tag">The Designer</p>
+      <h3 class="about-name">Anthony Carrozzo</h3>
+      <p class="about-bio">Hi, I'm Anthony, a designer with almost 30 years of experience making cool stuff like this. Creating games is a fun and fulfilling hobby. I design, illustrate, and produce every game independently, from first sketch to final print run.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-wrap">
+    <div class="footer-top">
+      <div>
+        <p class="f-brand">Archimedes Games</p>
+        <p class="f-sub">Est. 2019</p>
+      </div>
+      <!-- newsletter signup hidden until mailing service is connected -->
+    </div>
+    <div class="footer-bottom">
+      <ul class="f-nav">
+        <li><a href="https://www.etsy.com/shop/ArchimedesCreations" target="_blank" rel="noopener">Etsy Shop</a></li>
+        <li><a href="https://www.instagram.com/archimedesgames/" target="_blank" rel="noopener">Instagram</a></li>
+        <!-- <li><a href="https://www.acarrozzo.com" target="_blank" rel="noopener">Design Portfolio</a></li> -->
+        <!-- <li><a href="old-archimedes/index.php">Old Archimedes Site</a></li> -->
+      </ul>
+      <p class="f-copy">© 2019 - 2026 Archimedes Games</p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     LIGHTBOX
+════════════════════════════════════════════════════════ -->
+<div class="lb-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="lb-close" id="lb-close" aria-label="Close">&#x2715;</button>
+  <button class="lb-btn lb-prev" id="lb-prev" aria-label="Previous image">&#8592;</button>
+  <div class="lb-img-wrap">
+    <img id="lb-img" src="" alt="">
+  </div>
+  <button class="lb-btn lb-next" id="lb-next" aria-label="Next image">&#8594;</button>
+  <div class="lb-counter" id="lb-counter"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════════════════ -->
+<script>
+  /* ── Scroll reveal ── */
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  /* ── Lightbox ── */
+  const overlay  = document.getElementById('lightbox');
+  const lbImg    = document.getElementById('lb-img');
+  const lbCtr    = document.getElementById('lb-counter');
+
+  let currentItems = [];
+  let currentIdx   = 0;
+
+  function openLightbox(items, idx) {
+    currentItems = items;
+    currentIdx   = idx;
+    showSlide(currentIdx);
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    lbImg.src = '';
+  }
+
+  function showSlide(idx) {
+    const item = currentItems[idx];
+    lbImg.src = item.src;
+    lbImg.alt = item.alt;
+    lbCtr.textContent = (idx + 1) + ' / ' + currentItems.length;
+  }
+
+  function prev() {
+    currentIdx = (currentIdx - 1 + currentItems.length) % currentItems.length;
+    showSlide(currentIdx);
+  }
+
+  function next() {
+    currentIdx = (currentIdx + 1) % currentItems.length;
+    showSlide(currentIdx);
+  }
+
+  /* Build gallery item lists keyed by name */
+  const galleryMap = {};
+  document.querySelectorAll('[data-gallery]').forEach(grid => {
+    const name = grid.dataset.gallery;
+    const items = Array.from(grid.querySelectorAll('.gallery-item')).map(el => ({
+      src: el.dataset.src,
+      alt: el.dataset.alt
+    }));
+    galleryMap[name] = items;
+    /* Wire visible thumbnails — hidden index-0 items are skipped */
+    grid.querySelectorAll('.gallery-item:not([style*="display:none"])').forEach(el => {
+      const idx = Array.from(grid.querySelectorAll('.gallery-item')).indexOf(el);
+      el.addEventListener('click', () => openLightbox(items, idx));
+    });
+  });
+
+  /* Wire main image triggers — open gallery at index 0 (the main image) */
+  document.querySelectorAll('.gallery-trigger').forEach(el => {
+    el.addEventListener('click', () => {
+      const name = el.dataset.galleryTarget;
+      if (galleryMap[name]) openLightbox(galleryMap[name], 0);
+    });
+  });
+
+  document.getElementById('lb-close').addEventListener('click', closeLightbox);
+  document.getElementById('lb-prev').addEventListener('click', prev);
+  document.getElementById('lb-next').addEventListener('click', next);
+
+  /* Click backdrop to close */
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeLightbox();
+  });
+
+  /* Keyboard navigation */
+  document.addEventListener('keydown', e => {
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft')  prev();
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'Escape')     closeLightbox();
+  });
+</script>
+
+</body>
+</html>

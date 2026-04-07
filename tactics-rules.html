@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LG Tactics — How to Play | Archimedes Games</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,900&display=swap" rel="stylesheet">
+  <style>
+
+    /* ─── RESET ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ─── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --bg:          #0a0a0a;
+      --bg-surface:  #101010;
+      --text:        #eceae5;
+      --muted:       #646464;
+      --dim:         #2e2e2e;
+      --border:      rgba(255,255,255,.07);
+
+      --tactics:     #d64f3c;
+      --brand:       #c2933b;
+
+      --r: 5px;
+    }
+
+    /* ─── BASE ───────────────────────────────────────────── */
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+
+    /* ─── NAV ────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 52px;
+      height: 58px;
+      background: rgba(10,10,10,.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color .15s;
+    }
+    .nav-back:hover { color: var(--text); }
+    .nav-back svg { flex-shrink: 0; }
+    .nav-brand {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    /* ─── HERO ───────────────────────────────────────────── */
+    .hero {
+      min-height: 52svh;
+      display: flex;
+      align-items: flex-end;
+      padding: 120px 52px 72px;
+      position: relative;
+      background-image: url('images/tactics/tactics-psd-table5.jpg');
+      background-size: cover;
+      background-position: center 40%;
+      background-repeat: no-repeat;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          to bottom,
+          rgba(10,10,10,.55) 0%,
+          rgba(10,10,10,.65) 50%,
+          rgba(10,10,10,.97) 90%,
+          rgba(10,10,10,1)   100%
+        );
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hero-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--tactics);
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 900;
+      letter-spacing: -.042em;
+      line-height: .93;
+      margin-bottom: 20px;
+    }
+    .hero-sub {
+      font-size: clamp(13px, 1.6vw, 17px);
+      font-weight: 300;
+      color: rgba(236,234,229,.6);
+      letter-spacing: .04em;
+    }
+
+    /* ─── LAYOUT ─────────────────────────────────────────── */
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 52px;
+    }
+    .rules-section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .rules-section:last-of-type { border-bottom: none; }
+
+    /* section header */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--tactics);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 900;
+      letter-spacing: -.032em;
+      line-height: .96;
+      margin-bottom: 40px;
+    }
+
+    /* ─── OVERVIEW GRID ──────────────────────────────────── */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+    .overview-img {
+      width: 100%;
+      border-radius: var(--r);
+      object-fit: cover;
+    }
+    .overview-body p {
+      font-size: 15px;
+      color: rgba(236,234,229,.75);
+      line-height: 1.85;
+      margin-bottom: 28px;
+    }
+    .overview-body p:last-child { margin-bottom: 0; }
+    .objective-callout {
+      background: rgba(214,79,60,.08);
+      border-left: 3px solid var(--tactics);
+      border-radius: 0 var(--r) var(--r) 0;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .objective-callout p {
+      font-size: 15px;
+      color: var(--text) !important;
+      line-height: 1.7;
+      margin-bottom: 0 !important;
+    }
+    .objective-callout strong { color: var(--tactics); }
+
+    /* specs row */
+    .specs {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .spec {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .spec-val {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+    .spec-key {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── TURN STEPS ─────────────────────────────────────── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-bottom: 56px;
+    }
+    .step {
+      background: var(--bg-surface);
+      padding: 36px 32px;
+      border-radius: 0;
+    }
+    .step:first-child { border-radius: var(--r) 0 0 var(--r); }
+    .step:last-child  { border-radius: 0 var(--r) var(--r) 0; }
+    .step-num {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--tactics);
+      margin-bottom: 8px;
+    }
+    .step-name {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      margin-bottom: 20px;
+    }
+    .step-rules {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-rules li {
+      font-size: 13.5px;
+      color: rgba(236,234,229,.7);
+      line-height: 1.6;
+      padding-left: 14px;
+      position: relative;
+    }
+    .step-rules li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .step-rules li strong { color: var(--text); font-weight: 600; }
+
+    /* graphics strip */
+    .graphics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .graphics-strip img {
+      width: 100%;
+      border-radius: var(--r);
+      object-fit: cover;
+    }
+    .graphics-full {
+      margin-top: 12px;
+    }
+    .graphics-full img {
+      width: 100%;
+      border-radius: var(--r);
+      object-fit: cover;
+    }
+
+    /* ─── LIGHTBOX ───────────────────────────────────────── */
+    .lb-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0,0,0,.93);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lb-overlay.open { display: flex; }
+    .lb-img-wrap {
+      position: relative;
+      max-width: min(90vw, 1100px);
+      max-height: 88svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-img-wrap img {
+      max-width: 100%;
+      max-height: 88svh;
+      object-fit: contain;
+      border-radius: var(--r);
+      user-select: none;
+    }
+    .lb-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+      line-height: 1;
+    }
+    .lb-btn:hover { background: rgba(255,255,255,.16); }
+    .lb-prev { left: 20px; }
+    .lb-next { right: 20px; }
+    .lb-close {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+    }
+    .lb-close:hover { background: rgba(255,255,255,.16); }
+    .lb-counter {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* clickable image hover */
+    .lb-clickable {
+      cursor: zoom-in;
+      transition: opacity .2s;
+    }
+    .lb-clickable:hover { opacity: .85; }
+
+    /* ─── ATTACK RULES ───────────────────────────────────── */
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    .rule-item {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .rule-item:last-child { border-bottom: none; }
+    .rule-item:nth-child(odd) { background: rgba(255,255,255,.02); }
+    .rule-n {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--tactics);
+      flex-shrink: 0;
+      width: 20px;
+      letter-spacing: .04em;
+    }
+    .rule-text { color: rgba(236,234,229,.78); }
+    .rule-text strong { color: var(--text); font-weight: 600; }
+
+    /* ─── CARD ANATOMY ───────────────────────────────────── */
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+    .anatomy-img {
+      width: 100%;
+      border-radius: var(--r);
+    }
+    .anatomy-parts {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .anatomy-part {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .anatomy-part:last-child { border-bottom: none; padding-bottom: 0; }
+    .anatomy-part-name {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--tactics);
+      margin-bottom: 6px;
+    }
+    .anatomy-part-desc {
+      font-size: 14px;
+      color: rgba(236,234,229,.72);
+      line-height: 1.7;
+    }
+
+    /* ─── MODES ──────────────────────────────────────────── */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .mode-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 36px 32px;
+    }
+    .mode-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .mode-name {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      margin-bottom: 16px;
+    }
+    .mode-body {
+      font-size: 14px;
+      color: rgba(236,234,229,.7);
+      line-height: 1.75;
+    }
+    .mode-body p { margin-bottom: 12px; }
+    .mode-body p:last-child { margin-bottom: 0; }
+    .mode-body strong { color: var(--text); font-weight: 600; }
+
+    /* solo scoring */
+    .solo-scores {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    .solo-score {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .solo-score:last-child { border-bottom: none; }
+    .solo-score:nth-child(odd) { background: rgba(255,255,255,.02); }
+    .score-val {
+      font-weight: 700;
+      color: var(--tactics);
+      min-width: 32px;
+    }
+    .score-label { color: rgba(236,234,229,.7); }
+
+    /* ─── BOTTOM CTA ─────────────────────────────────────── */
+    .cta-band {
+      padding: 80px 52px;
+      text-align: center;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+    }
+    .cta-band p {
+      font-size: clamp(15px, 1.8vw, 20px);
+      font-weight: 300;
+      color: rgba(236,234,229,.65);
+      margin-bottom: 28px;
+    }
+    .cta-band strong { color: var(--text); font-weight: 600; }
+
+    /* ─── BUTTONS ────────────────────────────────────────── */
+    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 11px 22px;
+      border-radius: 2px;
+      transition: background .15s, color .15s, border-color .15s, opacity .15s;
+      white-space: nowrap;
+    }
+    .btn svg { flex-shrink: 0; opacity: .7; }
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid var(--text);
+    }
+    .btn-primary:hover { opacity: .82; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--dim);
+    }
+    .btn-secondary:hover { color: var(--text); border-color: var(--muted); }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      padding: 60px 52px;
+      background: var(--bg);
+    }
+    .footer-wrap { max-width: 1240px; margin: 0 auto; }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .f-brand { font-size: 10.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 8px; }
+    .f-sub { font-size: 12px; color: var(--dim); }
+    .nl-label { font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .nl-form { display: flex; }
+    .nl-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-right: none;
+      color: var(--text);
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 13px;
+      width: 240px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .nl-input:focus { border-color: rgba(255,255,255,.18); }
+    .nl-input::placeholder { color: var(--dim); }
+    .nl-btn {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity .15s;
+      white-space: nowrap;
+    }
+    .nl-btn:hover { opacity: .82; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .f-nav { display: flex; gap: 28px; list-style: none; flex-wrap: wrap; }
+    .f-nav a { font-size: 10.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); text-decoration: none; transition: color .15s; }
+    .f-nav a:hover { color: var(--muted); }
+    .f-copy { font-size: 11px; color: var(--dim); }
+
+    /* ─── SCROLL REVEAL ──────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 960px) {
+      .nav { padding: 0 24px; }
+      .hero { padding-left: 24px; padding-right: 24px; }
+      .wrap { padding: 0 24px; }
+      .overview-grid,
+      .anatomy-grid { grid-template-columns: 1fr; gap: 36px; }
+      .steps { grid-template-columns: 1fr; gap: 2px; }
+      .step:first-child { border-radius: var(--r) var(--r) 0 0; }
+      .step:last-child  { border-radius: 0 0 var(--r) var(--r); }
+      .modes-grid { grid-template-columns: 1fr; }
+
+      .graphics-strip { grid-template-columns: 1fr 1fr; }
+      .cta-band { padding-left: 24px; padding-right: 24px; }
+      footer { padding-left: 24px; padding-right: 24px; }
+      .footer-top { flex-direction: column; }
+      .nl-input { width: 200px; }
+    }
+    @media (max-width: 600px) {
+      .hero { min-height: 44svh; padding-bottom: 52px; }
+      .specs { gap: 20px; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAV
+════════════════════════════════════════════════════════ -->
+<nav class="nav">
+  <a href="index.html" class="nav-back">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M11 7H3M3 7L7 3M3 7L7 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Back
+  </a>
+  <a href="index.html" class="nav-brand">Archimedes Games</a>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">How to Play</p>
+    <h1 class="hero-title">LG Tactics</h1>
+    <p class="hero-sub">Strategy Card Game &nbsp;·&nbsp; Recruit. Deploy. Attack.</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     OVERVIEW
+════════════════════════════════════════════════════════ -->
+<div class="wrap">
+  <section class="rules-section reveal">
+    <p class="section-label">Overview</p>
+    <h2 class="section-title">Objective &amp; Setup</h2>
+
+    <div class="overview-grid">
+      <div>
+        <div class="objective-callout">
+          <p>To win a round, deploy cards onto the battlefield that <strong>add up to 11 or more</strong> and are all the <strong>same color</strong>. The moment that condition is met, you win the round. <strong>First player to win 3 rounds wins the game.</strong></p>
+        </div>
+        <div class="overview-body">
+          <p>Shuffle the deck and deal 3 cards to each player. Place the remaining deck face-down in the center of the table, with a discard pile adjacent to it.</p>
+          <p>Each turn follows three steps in order: Recruit, Deploy, and Attack. Cards start in your hand, get deployed to the battlefield in front of you, and from there can attack opponent cards.</p>
+        </div>
+        <div class="specs">
+          <div class="spec">
+            <span class="spec-val">72</span>
+            <span class="spec-key">Cards</span>
+          </div>
+          <div class="spec">
+            <span class="spec-val">1–5</span>
+            <span class="spec-key">Players</span>
+          </div>
+          <div class="spec">
+            <span class="spec-val">~15 min</span>
+            <span class="spec-key">Per person</span>
+          </div>
+          <div class="spec">
+            <span class="spec-val">3 colors</span>
+            <span class="spec-key">Red, Green, Blue</span>
+          </div>
+        </div>
+      </div>
+      <img class="overview-img lb-clickable" src="images/tactics/tactics-psd-sq-table2.jpg" alt="LG Tactics cards laid out on a table" style="aspect-ratio:4/3; object-fit:cover;" data-lb data-lb-src="images/tactics/tactics-psd-sq-table2.jpg" data-lb-alt="LG Tactics cards laid out on a table">
+    </div>
+  </section>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     GAMEPLAY
+════════════════════════════════════════════════════════ -->
+<div style="background: #161616; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="wrap">
+    <section class="rules-section reveal">
+      <p class="section-label">Gameplay</p>
+      <h2 class="section-title">Your Turn in Three Steps</h2>
+
+      <div class="steps">
+        <div class="step">
+          <p class="step-num">Step 01</p>
+          <h3 class="step-name">Recruit</h3>
+          <ul class="step-rules">
+            <li>Pick up <strong>3 cards</strong> from the deck.</li>
+            <li><strong>Underdog rule:</strong> if you have the fewest cards on the battlefield, pick up one additional card. Ties do not count.</li>
+            <li>If the deck runs out, shuffle the discard pile to form a new deck.</li>
+          </ul>
+        </div>
+        <div class="step">
+          <p class="step-num">Step 02</p>
+          <h3 class="step-name">Deploy</h3>
+          <ul class="step-rules">
+            <li>Play <strong>up to 3 cards</strong> from your hand onto your battlefield.</li>
+            <li>Some cards have <strong>deploy requirements</strong> — you must have the required card(s) already on your battlefield before you can deploy them.</li>
+            <li>Cards deployed this turn <strong>cannot attack</strong> until your next turn.</li>
+          </ul>
+        </div>
+        <div class="step">
+          <p class="step-num">Step 03</p>
+          <h3 class="step-name">Attack</h3>
+          <ul class="step-rules">
+            <li>Attack with <strong>up to 3 cards</strong> per turn.</li>
+            <li>Each card may only attack <strong>once per turn</strong>.</li>
+            <li>The <strong>lower-value card is discarded</strong> when two cards battle. Equal values — both are discarded.</li>
+            <li><strong>Multiple cards</strong> can team up to attack a single opponent card.</li>
+            <li>You may attack <strong>multiple players</strong> and multiple cards in the same turn.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- web graphics strip -->
+      <div class="graphics-strip">
+        <img class="lb-clickable" src="images/tactics/tactics-web-graphics-.jpg"  alt="LG Tactics hand example 1" data-lb data-lb-src="images/tactics/tactics-web-graphics-.jpg"  data-lb-alt="LG Tactics hand example 1">
+        <img class="lb-clickable" src="images/tactics/tactics-web-graphics-2.jpg" alt="LG Tactics hand example 2" data-lb data-lb-src="images/tactics/tactics-web-graphics-2.jpg" data-lb-alt="LG Tactics hand example 2">
+        <img class="lb-clickable" src="images/tactics/tactics-web-graphics-3.jpg" alt="LG Tactics hand example 3" data-lb data-lb-src="images/tactics/tactics-web-graphics-3.jpg" data-lb-alt="LG Tactics hand example 3">
+      </div>
+      <div class="graphics-full">
+        <img class="lb-clickable" src="images/tactics/tactics-web-graphics-4.jpg" alt="LG Tactics rule cards reference" data-lb data-lb-src="images/tactics/tactics-web-graphics-4.jpg" data-lb-alt="LG Tactics rule cards reference">
+      </div>
+    </section>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     CARD ANATOMY
+════════════════════════════════════════════════════════ -->
+<div class="wrap">
+  <section class="rules-section reveal">
+    <p class="section-label">Card Anatomy</p>
+    <h2 class="section-title">Reading a Card</h2>
+
+    <div class="anatomy-grid">
+      <div>
+        <img class="anatomy-img lb-clickable" src="images/tactics/howtoplay/tactics-card-anatomy-.jpg" alt="LG Tactics card anatomy diagram" style="margin-bottom:16px;" data-lb data-lb-src="images/tactics/howtoplay/tactics-card-anatomy-.jpg" data-lb-alt="LG Tactics card anatomy diagram">
+        <img class="anatomy-img lb-clickable" src="images/tactics/howtoplay/tactics-card-anatomy-2.jpg" alt="LG Tactics card anatomy close-up" data-lb data-lb-src="images/tactics/howtoplay/tactics-card-anatomy-2.jpg" data-lb-alt="LG Tactics card anatomy close-up">
+      </div>
+      <div class="anatomy-parts">
+        <div class="anatomy-part">
+          <p class="anatomy-part-name">Power</p>
+          <p class="anatomy-part-desc">The large number on the card. This is the card's strength in battle — higher power wins when attacking or defending.</p>
+        </div>
+        <div class="anatomy-part">
+          <p class="anatomy-part-name">Name</p>
+          <p class="anatomy-part-desc">The character name at the top of the card. Primarily flavor, but some deploy requirements reference a card by name.</p>
+        </div>
+        <div class="anatomy-part">
+          <p class="anatomy-part-name">Color</p>
+          <p class="anatomy-part-desc">Shown at the bottom with an identifying icon — Red, Green, or Blue. Cards must share the same color to count toward a winning stack.</p>
+        </div>
+        <div class="anatomy-part">
+          <p class="anatomy-part-name">Deploy Requirement</p>
+          <p class="anatomy-part-desc">Some cards require specific other card(s) to already be on your battlefield before you can deploy them. Check this before playing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     HOW TO PLAY IMAGE
+════════════════════════════════════════════════════════ -->
+<div style="background: #161616; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="wrap">
+    <section class="rules-section reveal">
+      <p class="section-label">Reference</p>
+      <h2 class="section-title">Turn Reference</h2>
+      <img class="lb-clickable" src="images/tactics/howtoplay/tactics-how-to-play2.jpg" alt="LG Tactics how to play reference guide"
+           style="max-width: 449px; width:100%; border-radius: var(--r); margin: 0 auto;"
+           data-lb data-lb-src="images/tactics/howtoplay/tactics-how-to-play2.jpg" data-lb-alt="LG Tactics how to play reference guide">
+    </section>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     GAME MODES
+════════════════════════════════════════════════════════ -->
+<div class="wrap">
+  <section class="rules-section reveal">
+    <p class="section-label">Game Modes</p>
+    <h2 class="section-title">Ways to Play</h2>
+
+    <div class="modes-grid">
+      <div class="mode-card">
+        <p class="mode-label">Standard</p>
+        <h3 class="mode-name">Base Game</h3>
+        <div class="mode-body">
+          <p>Recruit, deploy, and attack with <strong>3 cards</strong> per turn.</p>
+          <p>To win a round, build a same-color battlefield stack that adds up to <strong>11 or more</strong>. The moment that condition is met, you win the round.</p>
+          <p><strong>First player to win 3 rounds wins the game.</strong> Supports 2–5 players; add a second deck for larger groups.</p>
+        </div>
+      </div>
+      <div class="mode-card">
+        <p class="mode-label">Variant</p>
+        <h3 class="mode-name">Fast Game</h3>
+        <div class="mode-body">
+          <p>Recruit, deploy, and attack with <strong>2 cards</strong> instead of 3 each turn.</p>
+          <p>To win a round, build a same-color stack that adds up to <strong>7 or more</strong> instead of 11.</p>
+          <p>Good for a quicker session or introducing new players.</p>
+        </div>
+      </div>
+      <div class="mode-card">
+        <p class="mode-label">Single Player</p>
+        <h3 class="mode-name">Solo Mode</h3>
+        <div class="mode-body">
+          <p>Build as many <strong>same-color stacks of 11</strong> as you can before the deck runs out.</p>
+          <p>On each turn, note the color and value of the <strong>3rd card you recruit</strong> — this card represents an attack against you. You must discard a battlefield card of the same color and number. If that exact card isn't there, look for one value lower (e.g. no Red 3 → look for Red 2 → then Red 1). If nothing matches, no discard required.</p>
+          <p>When the deck runs out, deploy all remaining cards in hand, then count your completed stacks.</p>
+          <ul class="solo-scores">
+            <li class="solo-score"><span class="score-val">6 or less</span><span class="score-label">Weak sauce</span></li>
+            <li class="solo-score"><span class="score-val">7</span><span class="score-label">Could do better</span></li>
+            <li class="solo-score"><span class="score-val">8</span><span class="score-label">Almost there</span></li>
+            <li class="solo-score"><span class="score-val">9 (max)</span><span class="score-label">LG Tactics Solo Genius — nice work</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     CTA
+════════════════════════════════════════════════════════ -->
+<div class="cta-band">
+  <p>Ready to play? <strong>LG Tactics</strong> is available now on Etsy.</p>
+  <div class="btn-row">
+    <a class="btn btn-secondary" href="index.html">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 7H3M3 7L7 3M3 7L7 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to All Games
+    </a>
+    <a class="btn btn-primary" href="https://www.etsy.com/shop/ArchimedesCreations" target="_blank" rel="noopener">
+      Buy on Etsy
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3.5M9 1V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-wrap">
+    <div class="footer-top">
+      <div>
+        <p class="f-brand">Archimedes Games</p>
+        <p class="f-sub">Est. 2019</p>
+      </div>
+      <!-- newsletter signup hidden until mailing service is connected -->
+    </div>
+    <div class="footer-bottom">
+      <ul class="f-nav">
+        <li><a href="https://www.etsy.com/shop/ArchimedesCreations" target="_blank" rel="noopener">Etsy Shop</a></li>
+        <li><a href="https://www.instagram.com/archimedesgames/" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.acarrozzo.com" target="_blank" rel="noopener">Design Portfolio</a></li>
+        <li><a href="old-archimedes/index.php">Old Archimedes Site</a></li>
+      </ul>
+      <p class="f-copy">© 2019 - 2026 Archimedes Games</p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ─── LIGHTBOX ───────────────────────────────────────── -->
+<div class="lb-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="lb-close" id="lb-close" aria-label="Close">&#x2715;</button>
+  <button class="lb-btn lb-prev" id="lb-prev" aria-label="Previous image">&#8592;</button>
+  <div class="lb-img-wrap">
+    <img id="lb-img" src="" alt="">
+  </div>
+  <button class="lb-btn lb-next" id="lb-next" aria-label="Next image">&#8594;</button>
+  <div class="lb-counter" id="lb-counter"></div>
+</div>
+
+
+<!-- ─── SCRIPTS ───────────────────────────────────────── -->
+<script>
+  /* ── Scroll reveal ── */
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.06 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  /* ── Lightbox ── */
+  const overlay = document.getElementById('lightbox');
+  const lbImg   = document.getElementById('lb-img');
+  const lbCtr   = document.getElementById('lb-counter');
+
+  /* Build ordered gallery from all data-lb images in DOM order */
+  const allItems = Array.from(document.querySelectorAll('[data-lb]')).map(el => ({
+    src: el.dataset.lbSrc,
+    alt: el.dataset.lbAlt
+  }));
+
+  let currentIdx = 0;
+
+  function openLightbox(idx) {
+    currentIdx = idx;
+    showSlide(currentIdx);
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    lbImg.src = '';
+  }
+  function showSlide(idx) {
+    lbImg.src = allItems[idx].src;
+    lbImg.alt = allItems[idx].alt;
+    lbCtr.textContent = (idx + 1) + ' / ' + allItems.length;
+  }
+  function prev() { currentIdx = (currentIdx - 1 + allItems.length) % allItems.length; showSlide(currentIdx); }
+  function next() { currentIdx = (currentIdx + 1) % allItems.length; showSlide(currentIdx); }
+
+  /* Wire each image to its gallery index */
+  document.querySelectorAll('[data-lb]').forEach((el, i) => {
+    el.addEventListener('click', () => openLightbox(i));
+  });
+
+  document.getElementById('lb-close').addEventListener('click', closeLightbox);
+  document.getElementById('lb-prev').addEventListener('click', prev);
+  document.getElementById('lb-next').addEventListener('click', next);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeLightbox(); });
+  document.addEventListener('keydown', e => {
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft')  prev();
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'Escape')     closeLightbox();
+  });
+</script>
+
+</body>
+</html>
